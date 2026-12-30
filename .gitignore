@@ -1,0 +1,13 @@
+unit.py
+src/unit.h
+__pycache__/
+*.bin
+*.exe
+.pio/
+*.json
+*.log
+*.png
+build/
+dist/
+*.spec
+.venv/
