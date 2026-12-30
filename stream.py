@@ -24,10 +24,12 @@ import os,json
 def link_delay(key='ble_ms',default=30,limit=250):
     try:
         saved=Path(os.environ['LOCALAPPDATA'])/'Luma7Pro'/'link.json'
+        if (saved.parent/'Pro5'/'link.json').exists():
+            saved=saved.parent/'Pro5'/'link.json'
         return max(0,min(limit,int(json.loads(saved.read_text('utf-8-sig'))[key])))
     except (OSError,ValueError,KeyError,TypeError):
         return default
-BLE_MS=link_delay('ble_ms',41)
+BLE_MS=link_delay('ble_ms',75)
 AIWA_MS=link_delay('aiwa_ms',338,1000)
 def buffer_ms(latency,wireless,offset):
     return max(0,latency-60-(BLE_MS if wireless else 0)+offset)

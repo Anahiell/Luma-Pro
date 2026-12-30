@@ -669,7 +669,7 @@ if __name__=='__main__':
     app.setWindowIcon(QIcon(str(Path(__file__).with_name('luma.ico'))))
     win=Window()
     win.show()
-    if '--pro' in sys.argv:win.page(1)
+    if '--pro' in sys.argv or ('--demo' not in sys.argv and '--check' not in sys.argv and (folder/'link.json').is_file()):win.page(1)
     if '--demo' in sys.argv:win.home.demo(0)
     elif '--connect' in sys.argv:
         win.start(False)

@@ -19,13 +19,16 @@ class Client:
         self.k=device.address
         self.services=self
         self.is_connected=True
-    def get_characteristic(self,id):return NS(properties=['write-without-response'])
+    def get_characteristic(self,id):return NS(properties=['write-without-response','write'] if self.k!='C' else ['write-without-response'])
     async def __aenter__(self):
         connections[self.k]+=1
+        self.writes=0
         return self
     async def __aexit__(self,*args):pass
     async def write_gatt_char(self,char,data,response):
-        assert data==radio.UNIT+bytes([ord(self.k),32,33])
+        assert data[:-1]==radio.UNIT+bytes([ord(self.k),32])
+        assert response==(self.k!='C' and self.writes%2==0)
+        self.writes+=1
         sent[self.k]+=1
         if self.k=='B' and sent['B']==4:raise OSError('simulated disconnect')
 radio.BleakScanner=Scanner
@@ -37,10 +40,11 @@ h.start()
 def pump(seconds):
     end=time.monotonic()+seconds
     while time.monotonic()<end:
-        h.latest=(time.monotonic(),{k:(ord(k),32,33) for k in 'ABCD'})
+        h.latest=(time.monotonic(),{k:(ord(k),32,33 if k=='C' else int(time.monotonic()*90)%256) for k in 'ABCD'})
         time.sleep(.015)
 pump(2)
 assert sent['B']>5 and connections['B']==2
+assert 3<=sent['C']<=6
 assert not sent['D'] and 'X' not in h.names
 h.selected=frozenset('ACD')
 pump(.4)

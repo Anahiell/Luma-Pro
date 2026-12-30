@@ -39,17 +39,27 @@ class Radio(threading.Thread):
                     return
                 last=0
                 self.states[key]='Проверка'
-                ack=0
+                previous=None
+                sent=0.
+                count=0
                 while client.is_connected and self.active and key in self.selected and not self.done.is_set():
                     item=self.latest
                     if item and item[0]>last and time.monotonic()-item[0]<.3:
                         last,rgb=item
                         if isinstance(rgb,dict): rgb=rgb.get(key,(0,0,0))
-                        check=time.monotonic()-ack>5 and 'write' in char.properties
+                        # Keep at most one unacknowledged frame ahead of the barrier.
+                        # Refresh static colours before the firmware's offline timeout.
+                        if rgb==previous and time.monotonic()-sent<.42:
+                            await asyncio.sleep(.008)
+                            continue
+                        check='write' in char.properties and count%2==0
                         await asyncio.wait_for(client.write_gatt_char(char,UNIT+bytes(rgb),response=check),2)
-                        if check:ack=time.monotonic()
+                        previous=rgb
+                        sent=time.monotonic()
+                        count+=1
                         self.states[key]='Подключено'
-                    await asyncio.sleep(.018)
+                        if check:continue
+                    await asyncio.sleep(.012 if 'write' in char.properties else .04)
         except Exception as exc:
             self.states[key]='Сбой • повтор'
             self.error=type(exc).__name__+' • повтор'

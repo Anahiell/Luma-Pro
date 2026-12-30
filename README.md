@@ -5,7 +5,7 @@ Windows • ESP32-C3 • P9813 • Bluetooth LE / USB COM9
 Python 3.12. Install with `python -m pip install -r requirements.txt`.
 For a new device group run `python init_group.py` once. For an existing group restore local unit.py and src/unit.h instead. Set FIRST in unit.py to the first controller address (or keep 'USB' for the USB lane). Keep these files private. The group prefix does not provide BLE encryption or authentication.
 Run `python app.py` or `python app.py --demo`. PlatformIO firmware target is rgb.
-Latency profiles are estimates. Local overrides live in %LOCALAPPDATA%/Luma7Pro/link.json (aiwa_ms, ble_ms).
+Latency profiles are estimates. Local overrides live in %LOCALAPPDATA%/Luma7Pro/Pro5/link.json (aiwa_ms, ble_ms).
 
 LUMA PRO 5  /  Быстрый старт
 
